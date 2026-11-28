@@ -86,22 +86,13 @@
     border-radius:999px;padding:6px 12px;white-space:nowrap;color:#EFE6D2;background:rgba(255,255,255,.04);
   }
 
-  /* ===== usabe hero ===== */
+  /* ===== guide ===== */
   .hero{
     margin-top:22px;background:var(--surface);border:1px solid var(--line-green);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:20px 18px;display:flex;gap:16px;align-items:flex-start;
+    box-shadow:var(--shadow);padding:18px 18px 16px;
   }
-  .usabe{flex:0 0 auto;width:100px;padding-top:2px;}
-  .usabe svg{width:100%;height:auto;display:block;}
-  .bubble{
-    position:relative;flex:1 1 auto;background:#FDFBF4;border:1px solid var(--line);border-radius:8px;padding:13px 15px;font-size:14px;line-height:1.8;
-  }
-  .bubble::before{
-    content:"";position:absolute;left:-6px;top:36px;width:12px;height:12px;background:#FDFBF4;
-    transform:rotate(45deg);border-left:1px solid var(--line);border-bottom:1px solid var(--line);
-  }
-  .bubble .who{font-family:var(--serif);font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.22em;margin:0 0 4px;}
-  .bubble p{margin:0;}
+  .guide-label{font-family:var(--serif);font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.22em;margin:0 0 6px;}
+  .guide-text{margin:0;font-size:14px;line-height:1.8;}
   .stats{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;}
   .stat{
     flex:1 1 0;min-width:96px;background:var(--surface);border:1px solid var(--line);border-top:2px solid var(--gold-soft);border-radius:8px;
@@ -315,50 +306,8 @@
   <div class="view active" id="view-home">
 
     <div class="hero">
-      <div class="usabe" role="img" aria-label="うさべ：頭にアガベを乗せたピンクのうさぎ。点の目と、まっすぐ一本線の口で無表情に立っている">
-        <!-- うさべ：基準イラスト準拠（耳は頭の上に寄せて立て内耳ピンク／耳の間にロゼット状アガベ／点の目／顔幅いっぱいの完全な直線の口／頭とお腹一体のむっちり体型・短い手足） -->
-        <svg viewBox="0 0 200 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <!-- ears: tall, close together on top of the head -->
-          <path d="M62 78 C54 44 56 16 66 8 C76 1 86 12 88 38 C89 54 88 68 86 80 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
-          <path d="M138 78 C146 44 144 16 134 8 C124 1 114 12 112 38 C111 54 112 68 114 80 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
-          <path d="M68 66 C64 42 66 24 70 18 C75 12 79 22 80 40 C80 52 79 62 78 70 Z" fill="#f2a7b8"/>
-          <path d="M132 66 C136 42 134 24 130 18 C125 12 121 22 120 40 C120 52 121 62 122 70 Z" fill="#f2a7b8"/>
-          <!-- agave rosette between the ears -->
-          <g stroke="#2f4a38" stroke-width="1.6" stroke-linejoin="round">
-            <path d="M100 62 C92 48 78 44 66 48 C76 54 84 60 90 66 Z" fill="#5d8a68"/>
-            <path d="M100 62 C108 48 122 44 134 48 C124 54 116 60 110 66 Z" fill="#5d8a68"/>
-            <path d="M100 60 C94 42 84 32 72 30 C82 40 88 50 92 60 Z" fill="#6f9c78"/>
-            <path d="M100 60 C106 42 116 32 128 30 C118 40 112 50 108 60 Z" fill="#6f9c78"/>
-            <path d="M100 58 C97 38 92 24 84 16 C94 24 100 36 102 50 Z" fill="#7fae87"/>
-            <path d="M100 58 C103 38 108 24 116 16 C106 24 100 36 98 50 Z" fill="#7fae87"/>
-            <path d="M100 56 C100 34 100 18 100 8 C106 20 106 40 103 56 Z" fill="#87b48f"/>
-            <path d="M100 56 C100 34 100 18 100 8 C94 20 94 40 97 56 Z" fill="#87b48f"/>
-            <path d="M100 64 C92 56 90 46 92 38 C97 46 99 54 100 62 C101 54 103 46 108 38 C110 46 108 56 100 64 Z" fill="#4e7a5b"/>
-          </g>
-          <!-- body: head and belly in one chubby shape -->
-          <path d="M100 62
-                   C138 62 158 88 158 122
-                   C158 152 148 176 128 186
-                   C124 196 110 200 100 200
-                   C90 200 76 196 72 186
-                   C52 176 42 152 42 122
-                   C42 88 62 62 100 62 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
-          <!-- short arms -->
-          <path d="M46 138 C36 142 32 152 38 158 C44 163 52 156 52 148 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
-          <path d="M154 138 C164 142 168 152 162 158 C156 163 148 156 148 148 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
-          <!-- short feet -->
-          <path d="M66 196 C58 202 60 210 72 210 L92 210 C96 202 88 194 78 194 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
-          <path d="M134 196 C142 202 140 210 128 210 L108 210 C104 202 112 194 122 194 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
-          <!-- face: dot eyes + one perfectly straight line mouth, full face width -->
-          <circle cx="74" cy="116" r="3.6" fill="#26241f"/>
-          <circle cx="126" cy="116" r="3.6" fill="#26241f"/>
-          <line x1="48" y1="136" x2="152" y2="136" stroke="#26241f" stroke-width="2.8" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div class="bubble">
-        <p class="who">うさべ</p>
-        <p id="usabeMsg">読み込み中…</p>
-      </div>
+      <p class="guide-label">今日の様子</p>
+      <p class="guide-text" id="guideMsg">読み込み中…</p>
     </div>
 
     <div class="stats" aria-label="記録のまとめ">
@@ -758,7 +707,7 @@
 
   /* ---------- home ---------- */
   function renderHome(){
-    /* usabe message */
+    /* guide message */
     var dues = state.plants.map(function(p){ return { p:p, d:dueInfo(p) }; });
     var over = dues.filter(function(x){ return x.d.remain < 0; });
     var todayDue = dues.filter(function(x){ return x.d.remain === 0; });
@@ -772,7 +721,7 @@
     } else {
       msg = "今日の水やりはひと安心。用土の様子を見ながら、気づいたことをひとこと残しておくと後で効いてくるよ。";
     }
-    $("usabeMsg").textContent = msg;
+    $("guideMsg").textContent = msg;
 
     /* stats */
     var days = {};
