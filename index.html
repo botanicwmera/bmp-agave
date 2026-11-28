@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#14161a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="BMPアガベ記録" />
+<meta name="description" content="BOTANIC MERA's phenos のアガベ育成記録＆水やりチェッカー。Museなしで動き、データはこの端末の中だけに保存されます。" />
+<link rel="icon" href="icon.webp" />
+<link rel="apple-touch-icon" href="icon.webp" />
+<title>アガベ育成記録＆水やりチェッカー（単体版）</title>
+<style>
+  :root{
+    --bg:#f4f2ec;
+    --surface:#fffdf8;
+    --surface2:#efece3;
+    --ink:#1d2126;
+    --ink2:#5a6068;
+    --line:#ddd8ca;
+    --brand:#14161a;
+    --brand-ink:#f5f2e9;
+    --pink:#f3b8c6;
+    --pink-deep:#d96b8a;
+    --pink-soft:#fbe9ee;
+    --green:#3e7d5b;
+    --green-deep:#2c5c41;
+    --green-soft:#e3efe6;
+    --amber:#b97a1e;
+    --amber-soft:#f7ecd4;
+    --red:#c0453e;
+    --red-soft:#f9e3e1;
+    --tag:#fffdf4;
+    --shadow:0 2px 10px rgba(29,33,38,.08);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#17181c;
+      --surface:#212329;
+      --surface2:#2a2c33;
+      --ink:#ece9e0;
+      --ink2:#a7abb3;
+      --line:#3a3d46;
+      --brand:#0c0d10;
+      --brand-ink:#f5f2e9;
+      --pink-soft:#3a2730;
+      --green-soft:#22352a;
+      --amber-soft:#3a3018;
+      --red-soft:#3d2321;
+      --tag:#26241e;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;
+    line-height:1.6;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem;}
+  button{font:inherit;cursor:pointer;}
+  input,select,textarea{font:inherit;color:var(--ink);}
+  img{max-width:100%;}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px;}
+
+  /* ===== brand band ===== */
+  .brand{
+    background:var(--brand);color:var(--brand-ink);
+    padding:calc(14px + env(safe-area-inset-top)) 0 16px;
+    border-bottom:4px solid var(--green);
+  }
+  .brand .wrap{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    flex:0 0 auto;width:52px;height:52px;border:2px solid var(--brand-ink);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;letter-spacing:.06em;font-size:15px;
+  }
+  .brand h1{font-size:17px;margin:0;letter-spacing:.14em;font-weight:800;}
+  .brand .formal{font-size:11px;letter-spacing:.22em;opacity:.75;margin:0;}
+  .brand .catch{font-size:13px;margin:2px 0 0;color:var(--pink);letter-spacing:.08em;}
+  .brand .standalone-chip{
+    margin-left:auto;flex:0 0 auto;font-size:11px;border:1px solid rgba(245,242,233,.5);
+    border-radius:999px;padding:5px 10px;white-space:nowrap;
+  }
+
+  /* ===== usabe hero ===== */
+  .hero{
+    margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px;display:flex;gap:12px;align-items:flex-start;
+  }
+  .usabe{flex:0 0 auto;width:104px;}
+  .usabe svg{width:100%;height:auto;display:block;}
+  .bubble{
+    position:relative;flex:1 1 auto;background:var(--pink-soft);border-radius:12px;padding:10px 12px;font-size:14px;
+  }
+  .bubble::before{
+    content:"";position:absolute;left:-8px;top:34px;width:16px;height:16px;background:var(--pink-soft);
+    transform:rotate(45deg);border-radius:2px;
+  }
+  .bubble .who{font-size:11px;font-weight:700;color:var(--pink-deep);letter-spacing:.1em;margin:0 0 2px;}
+  .bubble p{margin:0;}
+  .stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .stat{
+    flex:1 1 0;min-width:96px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    padding:8px 10px;text-align:center;box-shadow:var(--shadow);
+  }
+  .stat b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .stat span{font-size:11px;color:var(--ink2);}
+
+  /* ===== sections ===== */
+  section.block{margin-top:22px;}
+  .sec-head{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;}
+  .sec-head h2{font-size:18px;margin:0;letter-spacing:.04em;}
+  .sec-head .sub{font-size:12px;color:var(--ink2);}
+  .sec-head .spacer{flex:1;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;}
+  .empty{color:var(--ink2);font-size:14px;text-align:center;padding:18px 8px;}
+  .empty .big{font-size:15px;color:var(--ink);font-weight:700;margin-bottom:4px;}
+
+  /* ===== buttons ===== */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    padding:8px 14px;font-size:14px;font-weight:600;min-height:44px;text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{background:var(--green);border-color:var(--green-deep);color:#fff;}
+  .btn.dark{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);}
+  .btn.pink{background:var(--pink-deep);border-color:var(--pink-deep);color:#fff;}
+  .btn.ghost{background:transparent;}
+  .btn.small{min-height:38px;padding:5px 11px;font-size:13px;}
+  .btn:disabled{opacity:.45;cursor:default;transform:none;}
+
+  /* ===== watering list ===== */
+  .due-item{
+    display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);
+  }
+  .due-item:last-child{border-bottom:none;}
+  .due-item label{display:flex;align-items:center;gap:10px;flex:1;padding:6px 0;cursor:pointer;min-height:44px;}
+  .due-item input[type="checkbox"]{width:24px;height:24px;accent-color:var(--green);flex:0 0 auto;}
+  .due-name{font-weight:700;font-size:15px;}
+  .due-meta{font-size:12px;color:var(--ink2);}
+  .badge{flex:0 0 auto;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap;}
+  .badge.over{background:var(--red-soft);color:var(--red);}
+  .badge.today{background:var(--amber-soft);color:var(--amber);}
+  .badge.ok{background:var(--green-soft);color:var(--green-deep);}
+  @media (prefers-color-scheme: dark){ .badge.ok{color:#9fd3b2;} .badge.today{color:#eec27a;} .badge.over{color:#f0a49e;} }
+  .due-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;}
+
+  /* ===== quick memo ===== */
+  .quick{display:flex;gap:8px;flex-wrap:wrap;}
+  .quick select{flex:0 1 150px;}
+  .quick input[type="text"]{flex:1 1 180px;}
+  .field{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:48px;width:100%;
+  }
+  textarea.field{min-height:76px;resize:vertical;}
+  label.flabel{display:block;font-size:12px;font-weight:700;color:var(--ink2);margin:12px 0 4px;letter-spacing:.05em;}
+  label.flabel:first-child{margin-top:0;}
+
+  /* ===== plant tags ===== */
+  .tag-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+  @media (min-width:560px){ .tag-grid{grid-template-columns:1fr 1fr;} }
+  .ptag{
+    position:relative;background:var(--tag);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);padding:12px 12px 12px 18px;text-align:left;width:100%;color:var(--ink);
+  }
+  .ptag::before{ /* perforation */
+    content:"";position:absolute;left:8px;top:10px;bottom:10px;border-left:2px dashed var(--line);
+  }
+  .ptag .hole{
+    position:absolute;top:10px;right:10px;width:14px;height:14px;border-radius:50%;
+    border:2px solid var(--line);background:var(--bg);
+  }
+  .ptag .photo{width:100%;height:150px;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;background:var(--surface2);}
+  .ptag .no-photo{
+    height:86px;border-radius:8px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;
+    color:var(--green-deep);font-size:13px;margin-bottom:8px;
+  }
+  @media (prefers-color-scheme: dark){ .ptag .no-photo{color:#9fd3b2;} }
+  .ptag .name{font-size:16px;font-weight:800;margin:0 28px 0 0;}
+  .ptag .lot{
+    font-family:"Hiragino Maru Gothic ProN","Comic Sans MS",cursive;font-size:13px;color:var(--pink-deep);margin:1px 0 4px;
+  }
+  .ptag .meta{font-size:12px;color:var(--ink2);margin:0;}
+  .ptag .foot{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .ptag .foot .btn{flex:0 0 auto;}
+
+  /* ===== calendar ===== */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;}
+  .cal .dow{font-size:11px;color:var(--ink2);text-align:center;padding:2px 0;}
+  .cal .day{
+    aspect-ratio:1;border-radius:8px;background:var(--surface2);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:12px;font-variant-numeric:tabular-nums;position:relative;
+  }
+  .cal .day.blank{background:transparent;}
+  .cal .day.today{outline:2px solid var(--green);outline-offset:-2px;font-weight:800;}
+  .cal .day .dot{width:6px;height:6px;border-radius:50%;background:var(--pink-deep);margin-top:2px;}
+  .cal .day .wdot{width:6px;height:6px;border-radius:50%;background:#3b82c4;margin-top:2px;}
+
+  /* ===== views / nav ===== */
+  .view{display:none;}
+  .view.active{display:block;}
+  .bottomnav{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);
+    border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
+    display:flex;justify-content:center;
+  }
+  .bottomnav .inner{display:flex;width:100%;max-width:760px;}
+  .bottomnav button{
+    flex:1;background:none;border:none;color:var(--ink2);font-size:12px;font-weight:700;
+    padding:10px 4px 8px;min-height:56px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  }
+  .bottomnav button .ic{font-size:19px;line-height:1;}
+  .bottomnav button.on{color:var(--green-deep);}
+  @media (prefers-color-scheme: dark){ .bottomnav button.on{color:#9fd3b2;} }
+
+  /* ===== detail ===== */
+  .backbtn{margin:14px 0 10px;}
+  .detail-photo{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;background:var(--surface2);}
+  .tap-row{display:flex;gap:10px;margin-top:12px;}
+  .tap-btn{
+    flex:1;min-height:60px;border-radius:12px;border:none;font-size:17px;font-weight:800;color:#fff;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;
+  }
+  .tap-btn.water{background:var(--green);}
+  .tap-btn.shoot{background:var(--brand);color:var(--brand-ink);}
+  .tap-btn:active{transform:translateY(1px);}
+  .kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:14px;margin-top:12px;}
+  .kv dt{color:var(--ink2);font-size:12px;font-weight:700;padding-top:2px;}
+  .kv dd{margin:0;}
+  .timeline{list-style:none;margin:0;padding:0;}
+  .timeline li{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:flex-start;}
+  .timeline li:last-child{border-bottom:none;}
+  .timeline .tthumb{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--surface2);}
+  .timeline .tbody{flex:1;min-width:0;}
+  .timeline .ttype{font-weight:700;font-size:14px;}
+  .timeline .tdate{font-size:12px;color:var(--ink2);}
+  .timeline .tnote{font-size:13px;white-space:pre-wrap;word-break:break-word;}
+  .timeline .tdel{flex:0 0 auto;}
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .gallery figure{margin:0;}
+  .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;display:block;background:var(--surface2);}
+  .gallery figcaption{font-size:11px;color:var(--ink2);text-align:center;margin-top:2px;}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+  .compare figure{margin:0;}
+  .compare img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;background:var(--surface2);}
+  .compare figcaption{font-size:12px;color:var(--ink2);text-align:center;margin-top:4px;}
+  .compare-head{
+    text-align:center;font-weight:800;font-size:16px;background:var(--green-soft);color:var(--green-deep);
+    border-radius:10px;padding:10px;margin-top:10px;
+  }
+  @media (prefers-color-scheme: dark){ .compare-head{color:#9fd3b2;} }
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+  .seg button{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+    padding:6px 13px;font-size:13px;font-weight:600;min-height:40px;
+  }
+  .seg button.on{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);}
+
+  /* ===== modal ===== */
+  .modal-back{
+    position:fixed;inset:0;background:rgba(10,10,12,.55);z-index:60;display:none;
+    align-items:flex-end;justify-content:center;
+  }
+  .modal-back.open{display:flex;}
+  .modal{
+    background:var(--surface);width:100%;max-width:760px;max-height:92vh;overflow:auto;
+    border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  @media (min-width:640px){ .modal-back{align-items:center;padding:20px;} .modal{border-radius:18px;} }
+  .modal h3{margin:0 0 6px;font-size:17px;}
+  .modal .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .modal .actions{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap;}
+  .modal .actions .btn{flex:1;min-height:52px;}
+
+  /* ===== settings / guide ===== */
+  .guide ol{margin:6px 0 0;padding-left:20px;font-size:14px;}
+  .guide li{margin:4px 0;}
+  .note-box{font-size:13px;color:var(--ink2);background:var(--surface2);border-radius:10px;padding:10px 12px;margin-top:10px;}
+  .danger{color:var(--red);}
+  details.faq{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:4px 14px;margin-top:10px;box-shadow:var(--shadow);}
+  details.faq summary{font-weight:700;font-size:14px;padding:10px 0;cursor:pointer;min-height:44px;}
+  details.faq .body{font-size:14px;padding:0 0 12px;}
+  details.faq table{border-collapse:collapse;width:100%;font-size:13px;margin-top:6px;}
+  details.faq th,details.faq td{border:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top;}
+  details.faq th{background:var(--surface2);white-space:nowrap;}
+
+  /* ===== toast ===== */
+  .toast{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+    background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:80;box-shadow:var(--shadow);
+    max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  footer{margin:28px 0 6px;text-align:center;font-size:11px;color:var(--ink2);letter-spacing:.08em;}
+</style>
+</head>
+<body>
+
+<header class="brand">
+  <div class="wrap">
+    <div class="brand-mark" aria-hidden="true">BMP</div>
+    <div>
+      <p class="formal">BOTANIC MERA's phenos</p>
+      <h1>アガベ育成記録 ＆ 水やりチェッカー</h1>
+      <p class="catch">アガベと、ちょっと生きる。</p>
+    </div>
+    <span class="standalone-chip">単体版</span>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HOME VIEW ============ -->
+  <div class="view active" id="view-home">
+
+    <div class="hero">
+      <div class="usabe" role="img" aria-label="うさべ：頭にアガベを乗せたピンクのうさぎ。点の目と、まっすぐ一本線の口で無表情に立っている">
+        <!-- うさべ：基準イラスト準拠（耳は頭の上に寄せて立て内耳ピンク／耳の間にロゼット状アガベ／点の目／顔幅いっぱいの完全な直線の口／頭とお腹一体のむっちり体型・短い手足） -->
+        <svg viewBox="0 0 200 216" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- ears: tall, close together on top of the head -->
+          <path d="M62 78 C54 44 56 16 66 8 C76 1 86 12 88 38 C89 54 88 68 86 80 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
+          <path d="M138 78 C146 44 144 16 134 8 C124 1 114 12 112 38 C111 54 112 68 114 80 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
+          <path d="M68 66 C64 42 66 24 70 18 C75 12 79 22 80 40 C80 52 79 62 78 70 Z" fill="#f2a7b8"/>
+          <path d="M132 66 C136 42 134 24 130 18 C125 12 121 22 120 40 C120 52 121 62 122 70 Z" fill="#f2a7b8"/>
+          <!-- agave rosette between the ears -->
+          <g stroke="#2f4a38" stroke-width="1.6" stroke-linejoin="round">
+            <path d="M100 62 C92 48 78 44 66 48 C76 54 84 60 90 66 Z" fill="#5d8a68"/>
+            <path d="M100 62 C108 48 122 44 134 48 C124 54 116 60 110 66 Z" fill="#5d8a68"/>
+            <path d="M100 60 C94 42 84 32 72 30 C82 40 88 50 92 60 Z" fill="#6f9c78"/>
+            <path d="M100 60 C106 42 116 32 128 30 C118 40 112 50 108 60 Z" fill="#6f9c78"/>
+            <path d="M100 58 C97 38 92 24 84 16 C94 24 100 36 102 50 Z" fill="#7fae87"/>
+            <path d="M100 58 C103 38 108 24 116 16 C106 24 100 36 98 50 Z" fill="#7fae87"/>
+            <path d="M100 56 C100 34 100 18 100 8 C106 20 106 40 103 56 Z" fill="#87b48f"/>
+            <path d="M100 56 C100 34 100 18 100 8 C94 20 94 40 97 56 Z" fill="#87b48f"/>
+            <path d="M100 64 C92 56 90 46 92 38 C97 46 99 54 100 62 C101 54 103 46 108 38 C110 46 108 56 100 64 Z" fill="#4e7a5b"/>
+          </g>
+          <!-- body: head and belly in one chubby shape -->
+          <path d="M100 62
+                   C138 62 158 88 158 122
+                   C158 152 148 176 128 186
+                   C124 196 110 200 100 200
+                   C90 200 76 196 72 186
+                   C52 176 42 152 42 122
+                   C42 88 62 62 100 62 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.6"/>
+          <!-- short arms -->
+          <path d="M46 138 C36 142 32 152 38 158 C44 163 52 156 52 148 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
+          <path d="M154 138 C164 142 168 152 162 158 C156 163 148 156 148 148 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
+          <!-- short feet -->
+          <path d="M66 196 C58 202 60 210 72 210 L92 210 C96 202 88 194 78 194 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
+          <path d="M134 196 C142 202 140 210 128 210 L108 210 C104 202 112 194 122 194 Z" fill="#f9dde1" stroke="#33302c" stroke-width="2.4"/>
+          <!-- face: dot eyes + one perfectly straight line mouth, full face width -->
+          <circle cx="74" cy="116" r="3.6" fill="#26241f"/>
+          <circle cx="126" cy="116" r="3.6" fill="#26241f"/>
+          <line x1="48" y1="136" x2="152" y2="136" stroke="#26241f" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="bubble">
+        <p class="who">うさべ</p>
+        <p id="usabeMsg">読み込み中…</p>
+      </div>
+    </div>
+
+    <div class="stats" aria-label="記録のまとめ">
+      <div class="stat"><b id="statStreak">0</b><span>連続記録日数</span></div>
+      <div class="stat"><b id="statMonth">0</b><span>今月の記録</span></div>
+      <div class="stat"><b id="statTotal">0</b><span>累計の記録</span></div>
+      <div class="stat"><b id="statPlants">0</b><span>登録している株</span></div>
+    </div>
+
+    <section class="block" aria-labelledby="dueTitle">
+      <div class="sec-head">
+        <h2 id="dueTitle">今日の水やり</h2>
+        <span class="sub">目安を過ぎた順</span>
+      </div>
+      <div class="card">
+        <div id="dueList"></div>
+        <div class="due-actions">
+          <button class="btn primary" id="batchWaterBtn" type="button">チェックした株をまとめて水やり記録</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="quickTitle">
+      <div class="sec-head">
+        <h2 id="quickTitle">今日のひとこと記録</h2>
+      </div>
+      <div class="card">
+        <div class="quick">
+          <select id="quickPlant" class="field" aria-label="株を選ぶ"></select>
+          <input type="text" id="quickText" class="field" placeholder="例：新芽が動いた、葉が締まってきた" />
+          <button class="btn dark" id="quickBtn" type="button" style="min-height:48px;">記録する</button>
+        </div>
+        <p style="font-size:12px;color:var(--ink2);margin:8px 0 0;">選んだ株の「メモ」として今日の日付で残ります。</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="calTitle">
+      <div class="sec-head">
+        <h2 id="calTitle">今月の記録カレンダー</h2>
+        <span class="sub"><span style="color:#3b82c4;">●</span> 水やり　<span style="color:var(--pink-deep);">●</span> その他の記録</span>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;" id="calMonthLabel"></div>
+        <div class="cal" id="calGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ PLANTS VIEW ============ -->
+  <div class="view" id="view-plants">
+    <section class="block" style="margin-top:14px;" aria-labelledby="plantsTitle">
+      <div class="sec-head">
+        <h2 id="plantsTitle">株の台帳</h2>
+        <span class="sub">プランツタグ風カード</span>
+        <span class="spacer"></span>
+        <button class="btn primary small" id="addPlantBtn" type="button">＋ 株を登録</button>
+      </div>
+      <input type="search" id="plantSearch" class="field" placeholder="品種名・ロット・置き場所で検索" aria-label="株を検索" style="margin-bottom:12px;" />
+      <div class="tag-grid" id="plantGrid"></div>
+      <div class="card" id="plantEmpty" style="display:none;">
+        <div class="empty">
+          <p class="big">まだ株が登録されていません</p>
+          <p>「＋ 株を登録」から、品種名と水やり間隔を入れて始められます。<br />実生のロット（オテロイ Lot.2026JUN など）も、1ロット＝1株として登録できます。</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ DETAIL VIEW ============ -->
+  <div class="view" id="view-detail">
+    <button class="btn ghost backbtn" id="backBtn" type="button">← 株一覧へ戻る</button>
+    <div id="detailBody"></div>
+  </div>
+
+  <!-- ============ SETTINGS VIEW ============ -->
+  <div class="view" id="view-settings">
+    <section class="block" style="margin-top:14px;" aria-labelledby="backupTitle">
+      <div class="sec-head">
+        <h2 id="backupTitle">記録データのバックアップ</h2>
+      </div>
+      <div class="card">
+        <p style="margin:0;font-size:14px;">この単体版の記録は、<b>この端末のブラウザの中だけ</b>に保存されます。ブラウザのデータを消したり、機種変更をしたりすると記録も消えてしまいます。ときどき書き出して、保険をかけておいてください。</p>
+        <div class="due-actions">
+          <button class="btn primary" id="exportBtn" type="button">記録データを書き出す（JSON）</button>
+          <button class="btn" id="importBtn" type="button">バックアップを読み込む</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="sr" />
+        </div>
+        <p class="note-box" style="margin-bottom:0;">読み込むと、今この端末にある記録はバックアップの内容に<b>置き換わります</b>。読み込む前に、今の記録も書き出しておくと安心です。書き出したファイルは、ファイルアプリやクラウド（iCloud Drive / Googleドライブなど）に置いておくのがおすすめです。</p>
+        <p style="font-size:13px;color:var(--ink2);margin:10px 0 0;" id="storageInfo"></p>
+      </div>
+    </section>
+
+    <section class="block guide" aria-labelledby="homeTitle">
+      <div class="sec-head">
+        <h2 id="homeTitle">ホーム画面に追加する</h2>
+      </div>
+      <div class="card">
+        <p style="margin:0;font-size:14px;">このページは、スマホのホーム画面に置いてアプリのように開けます。</p>
+        <p style="font-weight:800;margin:14px 0 0;">iPhone（Safari）</p>
+        <ol>
+          <li>このページを <b>Safari</b> で開く</li>
+          <li>下の共有ボタン（□に↑のマーク）をタップ</li>
+          <li>「ホーム画面に追加」を選ぶ</li>
+          <li>名前を確認して「追加」</li>
+        </ol>
+        <p style="font-weight:800;margin:14px 0 0;">Android（Chrome）</p>
+        <ol>
+          <li>このページを <b>Chrome</b> で開く</li>
+          <li>右上の︙メニューを開く</li>
+          <li>「ホーム画面に追加」または「アプリをインストール」を選ぶ</li>
+        </ol>
+        <p class="note-box" style="margin-bottom:0;">ホーム画面から開いたときの記録も、ブラウザで開いたときの記録も同じ場所に保存されます。ただし、ブラウザの「履歴とWebサイトデータを消去」をすると記録も消えるので、上のバックアップを忘れずに。</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="aboutTitle">
+      <div class="sec-head">
+        <h2 id="aboutTitle">単体版について</h2>
+      </div>
+      <details class="faq">
+        <summary>Museが無くても動くの？</summary>
+        <div class="body">
+          <p>動きます。このページは1つのHTMLファイルでできていて、記録の保存も計算も、全部このページの中（あなたの端末）で完結します。Museに接続しなくても、水やりチェック・育成記録・写真の保存・バックアップの書き出し／読み込みが使えます。</p>
+          <table>
+            <tr><th>できること</th><td>株の台帳、水やりチェッカー、1タップ記録、定点比較（ビフォーアフター）、JSONバックアップ、ホーム画面への追加</td></tr>
+            <tr><th>できないこと</th><td>端末をまたいだ自動同期、プッシュ通知での水やりお知らせ、Museとの自動連携（投稿ネタ帳など別アプリとの連動）</td></tr>
+            <tr><th>対策</th><td>同期の代わりに「JSONバックアップ」を書き出して、別の端末で読み込めば手作業で移せます。お知らせの代わりに、ホーム画面に置いて毎日の習慣に組み込むのがおすすめです</td></tr>
+          </table>
+        </div>
+      </details>
+      <details class="faq">
+        <summary>記録が消えるのはどんなとき？</summary>
+        <div class="body">
+          <p>保存先はブラウザの端末内ストレージ（localStorage）です。①ブラウザのサイトデータを削除したとき、②機種変更でブラウザを引き継がなかったとき、③写真を大量に入れて保存容量がいっぱいになったとき、に消えたり保存できなくなったりします。対策はひとつ、<b>定期的なJSONバックアップ</b>です。写真は自動で小さく圧縮して保存していますが、枚数が増えたら書き出しをこまめにしてください。</p>
+        </div>
+      </details>
+      <details class="faq">
+        <summary>水やりの「目安」ってどう決まるの？</summary>
+        <div class="body">
+          <p>株ごとに登録した「水やり間隔（日数）」と、その株の最後の水やり記録から計算しています。あくまで目安です。用土の乾き具合や季節で調整してください。冬は間隔を長めに登録し直すのがおすすめです。</p>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <footer>BOTANIC MERA's phenos — アガベと、ちょっと生きる。</footer>
+</main>
+
+<nav class="bottomnav" aria-label="メインメニュー">
+  <div class="inner">
+    <button type="button" data-nav="home" class="on"><span class="ic" aria-hidden="true">💧</span>今日</button>
+    <button type="button" data-nav="plants"><span class="ic" aria-hidden="true">🏷️</span>株の台帳</button>
+    <button type="button" data-nav="settings"><span class="ic" aria-hidden="true">⚙️</span>設定・保存</button>
+  </div>
+</nav>
+
+<!-- ============ PLANT FORM MODAL ============ -->
+<div class="modal-back" id="plantModalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="plantModalTitle">
+    <h3 id="plantModalTitle">株を登録</h3>
+    <form id="plantForm">
+      <input type="hidden" id="pfId" />
+      <label class="flabel" for="pfName">品種名 *</label>
+      <input class="field" id="pfName" type="text" placeholder="例：チタノタ シーザー" required />
+      <div class="row2">
+        <div>
+          <label class="flabel" for="pfLot">ロット / 個体名</label>
+          <input class="field" id="pfLot" type="text" placeholder="例：Lot.2026JUN" />
+        </div>
+        <div>
+          <label class="flabel" for="pfInterval">水やり間隔（日）*</label>
+          <input class="field" id="pfInterval" type="number" min="1" max="365" value="10" required />
+        </div>
+      </div>
+      <div class="seg" id="presetSeg" aria-label="品種プリセット（間隔の目安）">
+        <button type="button" data-days="7">チタノタ系 約7日</button>
+        <button type="button" data-days="10">オテロイ系 約10日</button>
+        <button type="button" data-days="14">実生・腰水 約14日</button>
+        <button type="button" data-days="21">冬モード 約21日</button>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="flabel" for="pfSown">播種日</label>
+          <input class="field" id="pfSown" type="date" />
+        </div>
+        <div>
+          <label class="flabel" for="pfAcquired">入手日</label>
+          <input class="field" id="pfAcquired" type="date" />
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label class="flabel" for="pfPot">鉢サイズ</label>
+          <input class="field" id="pfPot" type="text" placeholder="例：プレステラ105深型" />
+        </div>
+        <div>
+          <label class="flabel" for="pfPlace">置き場所</label>
+          <input class="field" id="pfPlace" type="text" placeholder="例：育成棚 上段" />
+        </div>
+      </div>
+      <label class="flabel" for="pfMemo">メモ</label>
+      <textarea class="field" id="pfMemo" placeholder="親株情報、特徴、気をつけることなど"></textarea>
+      <label class="flabel" for="pfPhoto">カバー写真</label>
+      <input class="field" id="pfPhoto" type="file" accept="image/*" />
+      <div class="actions">
+        <button class="btn ghost" type="button" id="plantCancelBtn">キャンセル</button>
+        <button class="btn primary" type="submit">保存する</button>
+      </div>
+      <div class="actions" id="plantDeleteRow" style="display:none;">
+        <button class="btn" type="button" id="plantDeleteBtn" style="color:var(--red);border-color:var(--red);">この株と記録をすべて削除</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ LOG FORM MODAL ============ -->
+<div class="modal-back" id="logModalBack">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <h3 id="logModalTitle">記録を追加</h3>
+    <form id="logForm">
+      <input type="hidden" id="lfPlantId" />
+      <input type="hidden" id="lfId" />
+      <label class="flabel" for="lfType">種類</label>
+      <select class="field" id="lfType">
+        <option value="水やり">水やり</option>
+        <option value="植え替え">植え替え</option>
+        <option value="施肥">施肥</option>
+        <option value="害虫対策">害虫対策</option>
+        <option value="写真">写真</option>
+        <option value="メモ">メモ</option>
+      </select>
+      <label class="flabel" for="lfDate">日付</label>
+      <input class="field" id="lfDate" type="date" />
+      <label class="flabel" for="lfNote">メモ</label>
+      <textarea class="field" id="lfNote" placeholder="量、様子、気づいたことなど"></textarea>
+      <label class="flabel" for="lfPhoto">写真</label>
+      <input class="field" id="lfPhoto" type="file" accept="image/*" />
+      <div class="actions">
+        <button class="btn ghost" type="button" id="logCancelBtn">キャンセル</button>
+        <button class="btn primary" type="submit">保存する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- hidden inputs for 1-tap photo -->
+<input type="file" id="tapPhotoInput" accept="image/*" capture="environment" class="sr" />
+<input type="file" id="coverPhotoInput" accept="image/*" class="sr" />
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "bmp-agave-standalone-v1";
+
+  /* ---------- state ---------- */
+  var state = { plants: [], logs: [] };
+  var currentPlantId = null;
+  var compareOn = {}; /* plantId -> bool */
+  var tapPhotoTarget = null;
+
+  function load(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.plants) && Array.isArray(parsed.logs)) state = parsed;
+      }
+    } catch(e) { /* start empty */ }
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      return true;
+    } catch(e) {
+      toast("保存できませんでした。容量がいっぱいかも。バックアップを書き出して写真を減らしてください");
+      return false;
+    }
+  }
+
+  /* ---------- utils ---------- */
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+  function fmtDate(s){
+    if(!s) return "—";
+    var p = s.split("-");
+    if(p.length!==3) return s;
+    return Number(p[0])+"年"+Number(p[1])+"月"+Number(p[2])+"日";
+  }
+  function daysBetween(a, b){ /* a,b: YYYY-MM-DD -> b - a in days */
+    var da = new Date(a+"T00:00:00"), db = new Date(b+"T00:00:00");
+    return Math.round((db - da)/86400000);
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+  }
+
+  /* ---------- domain ---------- */
+  function plantById(id){ for (var i=0;i<state.plants.length;i++) if (state.plants[i].id===id) return state.plants[i]; return null; }
+  function logsOf(id){
+    return state.logs.filter(function(l){ return l.plantId===id; })
+      .slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : (a.createdAt||0) < (b.createdAt||0) ? 1 : -1); });
+  }
+  function lastWaterDate(p){
+    var ws = state.logs.filter(function(l){ return l.plantId===p.id && l.type==="水やり"; });
+    if (ws.length){
+      ws.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
+      return ws[0].date;
+    }
+    return p.acquired || p.sown || p.createdDate || todayStr();
+  }
+  function dueInfo(p){
+    var last = lastWaterDate(p);
+    var elapsed = daysBetween(last, todayStr());
+    var interval = Math.max(1, Number(p.interval)||10);
+    var remain = interval - elapsed;
+    var status, label;
+    if (remain < 0){ status="over"; label = Math.abs(remain)+"日すぎ"; }
+    else if (remain === 0){ status="today"; label="今日が目安"; }
+    else { status="ok"; label="あと"+remain+"日"; }
+    return { last:last, elapsed:elapsed, interval:interval, remain:remain, status:status, label:label };
+  }
+  function photosOf(id){
+    return state.logs.filter(function(l){ return l.plantId===id && l.photo; })
+      .slice().sort(function(a,b){ return a.date > b.date ? 1 : (a.date < b.date ? -1 : (a.createdAt||0) - (b.createdAt||0)); });
+  }
+  function coverOf(p){
+    if (p.cover) return p.cover;
+    var ph = photosOf(p.id);
+    return ph.length ? ph[ph.length-1].photo : "";
+  }
+  function addLog(plantId, type, date, note, photo){
+    state.logs.push({ id: uid(), plantId: plantId, type: type, date: date || todayStr(), note: note || "", photo: photo || "", createdAt: Date.now() });
+  }
+
+  /* ---------- image compression ---------- */
+  function fileToDataURL(file, cb){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var max = 900;
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, max / Math.max(w,h));
+        var cw = Math.round(w*scale), ch = Math.round(h*scale);
+        var canvas = document.createElement("canvas");
+        canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, cw, ch);
+        cb(canvas.toDataURL("image/jpeg", 0.72));
+      };
+      img.onerror = function(){ cb(reader.result); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ toast("写真を読み込めませんでした"); };
+    reader.readAsDataURL(file);
+  }
+
+  /* ---------- navigation ---------- */
+  function showView(name){
+    ["home","plants","detail","settings"].forEach(function(v){
+      $("view-"+v).classList.toggle("active", v===name);
+    });
+    var navs = document.querySelectorAll(".bottomnav button");
+    navs.forEach(function(b){
+      var n = b.getAttribute("data-nav");
+      b.classList.toggle("on", n===name || (name==="detail" && n==="plants"));
+    });
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".bottomnav button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var n = b.getAttribute("data-nav");
+      if (n==="home") renderHome();
+      if (n==="plants") renderPlants();
+      if (n==="settings") renderSettings();
+      showView(n);
+    });
+  });
+  $("backBtn").addEventListener("click", function(){ renderPlants(); showView("plants"); });
+
+  /* ---------- home ---------- */
+  function renderHome(){
+    /* usabe message */
+    var dues = state.plants.map(function(p){ return { p:p, d:dueInfo(p) }; });
+    var over = dues.filter(function(x){ return x.d.remain < 0; });
+    var todayDue = dues.filter(function(x){ return x.d.remain === 0; });
+    var msg;
+    if (state.plants.length === 0){
+      msg = "まだ株が登録されてないよ。台帳に最初の1株を入れてみて。記録はこの端末の中にだけ残るから、ときどきバックアップも忘れずにね。";
+    } else if (over.length){
+      msg = "水やりの目安を過ぎてる株が " + over.length + " 株あるよ。いちばん遅れてるのは「" + over.sort(function(a,b){return a.d.remain-b.d.remain;})[0].p.name + "」。用土の乾きも見てからあげてね。";
+    } else if (todayDue.length){
+      msg = "今日が水やり目安の株が " + todayDue.length + " 株あるよ。棚を見に行くついでにチェックしてみて。";
+    } else {
+      msg = "今日の水やりはひと安心。用土の様子を見ながら、気づいたことをひとこと残しておくと後で効いてくるよ。";
+    }
+    $("usabeMsg").textContent = msg;
+
+    /* stats */
+    var days = {};
+    state.logs.forEach(function(l){ days[l.date] = true; });
+    var streak = 0;
+    var cursor = todayStr();
+    if (!days[cursor]) cursor = shiftDate(cursor, -1);
+    while (days[cursor]){ streak++; cursor = shiftDate(cursor, -1); }
+    $("statStreak").textContent = streak;
+    var ym = todayStr().slice(0,7);
+    $("statMonth").textContent = state.logs.filter(function(l){ return l.date.slice(0,7)===ym; }).length;
+    $("statTotal").textContent = state.logs.length;
+    $("statPlants").textContent = state.plants.length;
+
+    /* due list */
+    var list = $("dueList");
+    if (state.plants.length === 0){
+      list.innerHTML = '<div class="empty"><p class="big">台帳に株を登録すると、ここに水やりの目安が出ます</p><p>株ごとの間隔と前回の水やりから、遅れている順に並びます。</p></div>';
+      $("batchWaterBtn").disabled = true;
+    } else {
+      $("batchWaterBtn").disabled = false;
+      var sorted = dues.slice().sort(function(a,b){ return a.d.remain - b.d.remain; });
+      list.innerHTML = sorted.map(function(x){
+        return '<div class="due-item">'
+          + '<label><input type="checkbox" class="due-check" value="'+esc(x.p.id)+'" '+(x.d.remain<=0?"checked":"")+' />'
+          + '<span><span class="due-name">'+esc(x.p.name)+'</span><br />'
+          + '<span class="due-meta">前回 '+fmtDate(x.d.last)+'（'+x.d.elapsed+'日前）／ 間隔 '+x.d.interval+'日</span></span></label>'
+          + '<span class="badge '+x.d.status+'">'+esc(x.d.label)+'</span>'
+          + '</div>';
+      }).join("");
+    }
+
+    /* quick plant select */
+    var sel = $("quickPlant");
+    var cur = sel.value;
+    sel.innerHTML = state.plants.length
+      ? state.plants.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'; }).join("")
+      : '<option value="">株が未登録です</option>';
+    if (cur && plantById(cur)) sel.value = cur;
+    $("quickBtn").disabled = state.plants.length === 0;
+
+    renderCalendar();
+  }
+  function shiftDate(s, delta){
+    var d = new Date(s+"T00:00:00");
+    d.setDate(d.getDate()+delta);
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+
+  function renderCalendar(){
+    var now = new Date();
+    var y = now.getFullYear(), m = now.getMonth();
+    $("calMonthLabel").textContent = y+"年"+(m+1)+"月";
+    var first = new Date(y, m, 1);
+    var startDow = first.getDay();
+    var lastDay = new Date(y, m+1, 0).getDate();
+    var waterDays = {}, otherDays = {};
+    state.logs.forEach(function(l){
+      var p = l.date.split("-");
+      if (Number(p[0])===y && Number(p[1])===m+1){
+        if (l.type==="水やり") waterDays[Number(p[2])] = true; else otherDays[Number(p[2])] = true;
+      }
+    });
+    var html = ["日","月","火","水","木","金","土"].map(function(d){ return '<div class="dow">'+d+'</div>'; }).join("");
+    for (var i=0;i<startDow;i++) html += '<div class="day blank"></div>';
+    for (var dnum=1; dnum<=lastDay; dnum++){
+      var ds = y+"-"+pad(m+1)+"-"+pad(dnum);
+      var cls = "day" + (ds===todayStr() ? " today" : "");
+      var dots = "";
+      if (waterDays[dnum]) dots += '<span class="wdot"></span>';
+      else if (otherDays[dnum]) dots += '<span class="dot"></span>';
+      html += '<div class="'+cls+'">'+dnum+dots+'</div>';
+    }
+    $("calGrid").innerHTML = html;
+  }
+
+  $("batchWaterBtn").addEventListener("click", function(){
+    var checks = document.querySelectorAll(".due-check:checked");
+    if (!checks.length){ toast("株が選ばれていません"); return; }
+    checks.forEach(function(c){ addLog(c.value, "水やり", todayStr(), "", ""); });
+    if (save()){ toast("記録しました"); renderHome(); }
+  });
+  $("quickBtn").addEventListener("click", function(){
+    var pid = $("quickPlant").value;
+    var text = $("quickText").value.trim();
+    if (!pid){ toast("先に株を登録してください"); return; }
+    if (!text){ toast("ひとこと入力してください"); return; }
+    addLog(pid, "メモ", todayStr(), text, "");
+    if (save()){ $("quickText").value=""; toast("記録しました"); renderHome(); }
+  });
+
+  /* ---------- plants list ---------- */
+  function renderPlants(){
+    var q = ($("plantSearch").value || "").trim().toLowerCase();
+    var grid = $("plantGrid");
+    var items = state.plants.filter(function(p){
+      if (!q) return true;
+      return (p.name+" "+(p.lot||"")+" "+(p.place||"")+" "+(p.pot||"")).toLowerCase().indexOf(q) >= 0;
+    });
+    $("plantEmpty").style.display = state.plants.length===0 ? "block" : "none";
+    grid.innerHTML = items.map(function(p){
+      var d = dueInfo(p);
+      var cover = coverOf(p);
+      var photoHtml = cover
+        ? '<img class="photo" src="'+cover+'" alt="'+esc(p.name)+'の写真" />'
+        : '<div class="no-photo">写真はまだありません</div>';
+      return '<div class="ptag" role="button" tabindex="0" data-open="'+esc(p.id)+'" aria-label="'+esc(p.name)+'の詳細を開く">'
+        + '<span class="hole" aria-hidden="true"></span>'
+        + photoHtml
+        + '<p class="name">'+esc(p.name)+'</p>'
+        + (p.lot ? '<p class="lot">'+esc(p.lot)+'</p>' : '')
+        + '<p class="meta">'+(p.place ? esc(p.place)+" ／ " : "")+(p.pot ? esc(p.pot) : "")+'</p>'
+        + '<p class="meta">前回水やり '+fmtDate(d.last)+'（'+d.elapsed+'日前）</p>'
+        + '<div class="foot"><span class="badge '+d.status+'">'+esc(d.label)+'</span>'
+        + '<button class="btn primary small" type="button" data-water="'+esc(p.id)+'">💧 水やりした</button></div>'
+        + '</div>';
+    }).join("");
+    grid.querySelectorAll("[data-open]").forEach(function(el){
+      el.addEventListener("click", function(e){
+        if (e.target.closest("[data-water]")) return;
+        openDetail(el.getAttribute("data-open"));
+      });
+      el.addEventListener("keydown", function(e){ if (e.key==="Enter") openDetail(el.getAttribute("data-open")); });
+    });
+    grid.querySelectorAll("[data-water]").forEach(function(b){
+      b.addEventListener("click", function(e){
+        e.stopPropagation();
+        addLog(b.getAttribute("data-water"), "水やり", todayStr(), "", "");
+        if (save()){ toast("記録しました"); renderPlants(); renderHome(); }
+      });
+    });
+  }
+  $("plantSearch").addEventListener("input", renderPlants);
+
+  /* ---------- detail ---------- */
+  function openDetail(id){
+    currentPlantId = id;
+    renderDetail();
+    showView("detail");
+  }
+  function renderDetail(){
+    var p = plantById(currentPlantId);
+    if (!p){ showView("plants"); return; }
+    var d = dueInfo(p);
+    var logs = logsOf(p.id);
+    var photos = photosOf(p.id);
+    var cover = coverOf(p);
+    var showCmp = !!compareOn[p.id];
+
+    var cmpHtml = "";
+    if (showCmp){
+      if (photos.length >= 2){
+        var oldest = photos[0], newest = photos[photos.length-1];
+        var gap = daysBetween(oldest.date, newest.date);
+        cmpHtml = '<div class="compare-head">'+gap+'日前 → '+(newest.date===todayStr() ? "今日" : fmtDate(newest.date))+'</div>'
+          + '<div class="compare">'
+          + '<figure><img src="'+oldest.photo+'" alt="いちばん古い記録写真" /><figcaption>'+fmtDate(oldest.date)+'（'+gap+'日前）</figcaption></figure>'
+          + '<figure><img src="'+newest.photo+'" alt="いちばん新しい記録写真" /><figcaption>'+fmtDate(newest.date)+'</figcaption></figure>'
+          + '</div>';
+      } else {
+        var need = 2 - photos.length;
+        cmpHtml = '<div class="compare-head">あと'+need+'枚撮ると比べられます</div>'
+          + '<p style="font-size:13px;color:var(--ink2);text-align:center;margin:8px 0 0;">下の「撮影」ボタンから、この株の写真を残してみてください。</p>';
+      }
+    }
+
+    var galleryHtml = photos.length
+      ? '<div class="gallery">' + photos.slice().reverse().map(function(l){
+          return '<figure><img src="'+l.photo+'" alt="'+fmtDate(l.date)+'の記録写真" /><figcaption>'+fmtDate(l.date)+'</figcaption></figure>';
+        }).join("") + '</div>'
+      : '<p class="empty">まだ写真がありません。「撮影」ボタンで最初の1枚を残せます。</p>';
+
+    var timelineHtml = logs.length
+      ? '<ul class="timeline">' + logs.map(function(l){
+          return '<li>'
+            + (l.photo ? '<img class="tthumb" src="'+l.photo+'" alt="" />' : '')
+            + '<div class="tbody"><span class="ttype">'+esc(l.type)+'</span> <span class="tdate">'+fmtDate(l.date)+'</span>'
+            + (l.note ? '<div class="tnote">'+esc(l.note)+'</div>' : '')
+            + '</div>'
+            + '<button class="btn small ghost tdel" type="button" data-dellog="'+esc(l.id)+'" aria-label="この記録を削除">✕</button>'
+            + '</li>';
+        }).join("") + '</ul>'
+      : '<p class="empty">まだ記録がありません。</p>';
+
+    $("detailBody").innerHTML =
+      '<div class="card">'
+      + (cover ? '<img class="detail-photo" src="'+cover+'" alt="'+esc(p.name)+'の写真" />' : '<div class="no-photo" style="height:120px;border-radius:12px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;color:var(--green-deep);">写真はまだありません</div>')
+      + '<div class="tap-row">'
+      +   '<button class="tap-btn water" type="button" id="tapWaterBtn">💧 水やりした</button>'
+      +   '<button class="tap-btn shoot" type="button" id="tapShootBtn">📷 撮影</button>'
+      + '</div>'
+      + '<h2 style="font-size:20px;margin:14px 0 0;">'+esc(p.name)+'</h2>'
+      + (p.lot ? '<p class="lot" style="font-family:\'Hiragino Maru Gothic ProN\',cursive;color:var(--pink-deep);margin:2px 0 0;">'+esc(p.lot)+'</p>' : '')
+      + '<p style="margin:6px 0 0;"><span class="badge '+d.status+'">'+esc(d.label)+'</span> <span style="font-size:13px;color:var(--ink2);">前回水やり '+fmtDate(d.last)+'（'+d.elapsed+'日前）／ 間隔 '+d.interval+'日</span></p>'
+      + '<dl class="kv">'
+      +   '<dt>播種日</dt><dd>'+fmtDate(p.sown)+'</dd>'
+      +   '<dt>入手日</dt><dd>'+fmtDate(p.acquired)+'</dd>'
+      +   '<dt>鉢サイズ</dt><dd>'+esc(p.pot || "—")+'</dd>'
+      +   '<dt>置き場所</dt><dd>'+esc(p.place || "—")+'</dd>'
+      +   '<dt>メモ</dt><dd>'+esc(p.memo || "—")+'</dd>'
+      + '</dl>'
+      + '<div class="due-actions">'
+      +   '<button class="btn" type="button" id="editPlantBtn">株情報を編集</button>'
+      +   '<button class="btn" type="button" id="addCoverBtn">カバー写真を変更</button>'
+      +   '<button class="btn" type="button" id="addLogBtn">＋ 記録を追加</button>'
+      + '</div>'
+      + '</div>'
+
+      + '<section class="block"><div class="sec-head"><h2>変化を見る</h2><span class="sub">定点比較</span></div>'
+      + '<div class="card">'
+      +   '<button class="btn dark" type="button" id="compareBtn" style="min-height:52px;width:100%;">'+(showCmp ? "比較を閉じる" : "古い写真と新しい写真を比べる")+'</button>'
+      +   cmpHtml
+      + '</div></section>'
+
+      + '<section class="block"><div class="sec-head"><h2>成長写真</h2><span class="sub">'+photos.length+'枚</span></div>'
+      + '<div class="card">'+galleryHtml+'</div></section>'
+
+      + '<section class="block"><div class="sec-head"><h2>育成記録</h2><span class="sub">'+logs.length+'件</span></div>'
+      + '<div class="card">'+timelineHtml+'</div></section>';
+
+    $("tapWaterBtn").addEventListener("click", function(){
+      addLog(p.id, "水やり", todayStr(), "", "");
+      if (save()){ toast("記録しました"); renderDetail(); }
+    });
+    $("tapShootBtn").addEventListener("click", function(){
+      tapPhotoTarget = p.id;
+      $("tapPhotoInput").click();
+    });
+    $("editPlantBtn").addEventListener("click", function(){ openPlantForm(p); });
+    $("addCoverBtn").addEventListener("click", function(){
+      tapPhotoTarget = "cover:"+p.id;
+      var inp = $("coverPhotoInput");
+      inp.removeAttribute("capture");
+      inp.click();
+    });
+    $("addLogBtn").addEventListener("click", function(){ openLogForm(p.id, null); });
+    $("compareBtn").addEventListener("click", function(){
+      compareOn[p.id] = !compareOn[p.id];
+      renderDetail();
+    });
+    document.querySelectorAll("[data-dellog]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var lid = b.getAttribute("data-dellog");
+        state.logs = state.logs.filter(function(l){ return l.id !== lid; });
+        if (save()){ toast("記録を削除しました"); renderDetail(); }
+      });
+    });
+  }
+
+  $("tapPhotoInput").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    var target = tapPhotoTarget;
+    this.value = "";
+    if (!f || !target) return;
+    fileToDataURL(f, function(url){
+      if (String(target).indexOf("cover:") === 0){
+        var p = plantById(target.slice(6));
+        if (p){ p.cover = url; if (save()){ toast("カバー写真を変更しました"); renderDetail(); } }
+      } else {
+        addLog(target, "写真", todayStr(), "", url);
+        if (save()){ toast("写真を保存しました"); if (currentPlantId===target) renderDetail(); }
+      }
+    });
+  });
+  $("coverPhotoInput").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f || !tapPhotoTarget) return;
+    var target = tapPhotoTarget;
+    fileToDataURL(f, function(url){
+      var p = plantById(String(target).replace("cover:",""));
+      if (p){ p.cover = url; if (save()){ toast("カバー写真を変更しました"); renderDetail(); } }
+    });
+  });
+
+  /* ---------- plant form ---------- */
+  function openPlantForm(p){
+    $("plantModalTitle").textContent = p ? "株情報を編集" : "株を登録";
+    $("pfId").value = p ? p.id : "";
+    $("pfName").value = p ? p.name : "";
+    $("pfLot").value = p ? (p.lot||"") : "";
+    $("pfInterval").value = p ? p.interval : 10;
+    $("pfSown").value = p ? (p.sown||"") : "";
+    $("pfAcquired").value = p ? (p.acquired||"") : "";
+    $("pfPot").value = p ? (p.pot||"") : "";
+    $("pfPlace").value = p ? (p.place||"") : "";
+    $("pfMemo").value = p ? (p.memo||"") : "";
+    $("pfPhoto").value = "";
+    $("plantDeleteRow").style.display = p ? "flex" : "none";
+    $("plantModalBack").classList.add("open");
+  }
+  function closePlantForm(){ $("plantModalBack").classList.remove("open"); }
+  $("addPlantBtn").addEventListener("click", function(){ openPlantForm(null); });
+  $("plantCancelBtn").addEventListener("click", closePlantForm);
+  $("plantModalBack").addEventListener("click", function(e){ if (e.target===this) closePlantForm(); });
+  document.querySelectorAll("#presetSeg button").forEach(function(b){
+    b.addEventListener("click", function(){ $("pfInterval").value = b.getAttribute("data-days"); });
+  });
+  $("plantDeleteBtn").addEventListener("click", function(){
+    var id = $("pfId").value;
+    if (!id) return;
+    state.plants = state.plants.filter(function(p){ return p.id!==id; });
+    state.logs = state.logs.filter(function(l){ return l.plantId!==id; });
+    if (save()){
+      closePlantForm();
+      toast("株と記録を削除しました");
+      renderPlants(); renderHome();
+      showView("plants");
+    }
+  });
+  $("plantForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var id = $("pfId").value;
+    var data = {
+      name: $("pfName").value.trim(),
+      lot: $("pfLot").value.trim(),
+      interval: Math.max(1, Number($("pfInterval").value)||10),
+      sown: $("pfSown").value,
+      acquired: $("pfAcquired").value,
+      pot: $("pfPot").value.trim(),
+      place: $("pfPlace").value.trim(),
+      memo: $("pfMemo").value.trim()
+    };
+    if (!data.name){ toast("品種名を入力してください"); return; }
+    var file = $("pfPhoto").files && $("pfPhoto").files[0];
+    function finish(coverUrl){
+      if (id){
+        var p = plantById(id);
+        if (p){ Object.keys(data).forEach(function(k){ p[k]=data[k]; }); if (coverUrl) p.cover = coverUrl; }
+      } else {
+        var np = Object.assign({ id: uid(), cover: coverUrl || "", createdDate: todayStr() }, data);
+        state.plants.push(np);
+        id = np.id;
+      }
+      if (save()){
+        closePlantForm();
+        toast("保存しました");
+        renderPlants(); renderHome();
+        if ($("view-detail").classList.contains("active")) renderDetail();
+      }
+    }
+    if (file) fileToDataURL(file, finish); else finish("");
+  });
+
+  /* ---------- log form ---------- */
+  function openLogForm(plantId, log){
+    $("lfPlantId").value = plantId;
+    $("lfId").value = log ? log.id : "";
+    $("logModalTitle").textContent = log ? "記録を編集" : "記録を追加";
+    $("lfType").value = log ? log.type : "メモ";
+    $("lfDate").value = log ? log.date : todayStr();
+    $("lfNote").value = log ? (log.note||"") : "";
+    $("lfPhoto").value = "";
+    $("logModalBack").classList.add("open");
+  }
+  function closeLogForm(){ $("logModalBack").classList.remove("open"); }
+  $("logCancelBtn").addEventListener("click", closeLogForm);
+  $("logModalBack").addEventListener("click", function(e){ if (e.target===this) closeLogForm(); });
+  $("logForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var plantId = $("lfPlantId").value;
+    var file = $("lfPhoto").files && $("lfPhoto").files[0];
+    function finish(photoUrl){
+      addLog(plantId, $("lfType").value, $("lfDate").value || todayStr(), $("lfNote").value.trim(), photoUrl || "");
+      if (save()){ closeLogForm(); toast("記録しました"); renderDetail(); renderHome(); }
+    }
+    if (file) fileToDataURL(file, finish); else finish("");
+  });
+
+  /* ---------- settings / backup ---------- */
+  function renderSettings(){
+    var bytes = 0;
+    try { bytes = (localStorage.getItem(KEY) || "").length; } catch(e) {}
+    $("storageInfo").textContent = "現在の保存データ量の目安：約 " + Math.max(1, Math.round(bytes/1024)) + " KB（写真を含む）。端末やブラウザによって上限は変わります。";
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var payload = {
+      app: "bmp-agave-standalone",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      plants: state.plants,
+      logs: state.logs
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    var d = new Date();
+    a.href = url;
+    a.download = "bmp-agave-backup-" + d.getFullYear() + pad(d.getMonth()+1) + pad(d.getDate()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    toast("バックアップを書き出しました");
+  });
+  $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+  $("importFile").addEventListener("change", function(){
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var data = JSON.parse(reader.result);
+        if (!data || !Array.isArray(data.plants) || !Array.isArray(data.logs)) throw new Error("bad format");
+        state = { plants: data.plants, logs: data.logs };
+        if (save()){
+          toast("バックアップを読み込みました");
+          renderHome(); renderPlants(); renderSettings();
+          showView("home");
+        }
+      } catch(e) {
+        toast("読み込めませんでした。バックアップファイルか確認してください");
+      }
+    };
+    reader.readAsText(f);
+  });
+
+  /* ---------- init ---------- */
+  load();
+  renderHome();
+  renderPlants();
+  renderSettings();
+})();
+</script>
+</body>
+</html>
