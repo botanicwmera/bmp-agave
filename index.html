@@ -294,7 +294,6 @@
     <div>
       <p class="formal">BOTANIC MERA'S PHENOS</p>
       <h1>アガベ育成記録 ＆ 水やりチェッカー</h1>
-      <p class="catch">アガベと、ちょっと生きる。</p>
     </div>
     <span class="standalone-chip">単体版</span>
   </div>
@@ -453,7 +452,7 @@
     </section>
   </div>
 
-  <footer>BOTANIC MERA'S PHENOS — アガベと、ちょっと生きる。</footer>
+  <footer>BOTANIC MERA'S PHENOS</footer>
 </main>
 
 <nav class="bottomnav" aria-label="メインメニュー">
@@ -741,8 +740,10 @@
     if (state.plants.length === 0){
       list.innerHTML = '<div class="empty"><p class="big">台帳に株を登録すると、ここに水やりの目安が出ます</p><p>株ごとの間隔と前回の水やりから、遅れている順に並びます。</p></div>';
       $("batchWaterBtn").disabled = true;
+      $("batchWaterBtn").parentElement.style.display = "none";
     } else {
       $("batchWaterBtn").disabled = false;
+      $("batchWaterBtn").parentElement.style.display = "";
       var sorted = dues.slice().sort(function(a,b){ return a.d.remain - b.d.remain; });
       list.innerHTML = sorted.map(function(x){
         return '<div class="due-item">'
