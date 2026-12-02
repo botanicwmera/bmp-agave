@@ -137,7 +137,7 @@ function draw(){
   if(bd){$('cBadge').textContent=bd[1];$('cBadge').style.background=bd[3];$('cBadge').style.color=bd[4]}
   const ty={S:'#e10600',M:'#ffd400',H:'#ffffff'}[$('tyre').value];$('cTyre').hidden=!ty;
   if(ty){$('cTyre').style.borderColor=ty;$('cTyreL').textContent=$('tyre').value;$('cTyreLap').textContent=$('stint').value.trim()?$('stint').value.trim()+'L':''}
-  const isP=$('pos').value==='p';$('cNo').textContent=isP?'P'+($('no').value||1):p($('no').value||1);$('cNo').style.fontSize=isP?'6.2cqw':'';$('cDrs').hidden=$('drs').value!=='1';
+  const isP=$('pos').value==='p';$('cNo').textContent=isP?'P'+($('no').value||1):p($('no').value||1);$('cNo').style.fontSize=isP?'6.2cqw':'';$('cDrs').hidden=$('drs').value!=='1';$('cNote').style.right=$('drs').value==='1'?'26cqw':'';
   const lp=$('lap').value.trim(),ss=$('session').value;$('cDate').textContent=(ss?ss+'\n':'')+(lp?'LAP '+lp+'\n':'')+$('date').value.replaceAll('-','.');
   [1,2,3].forEach(i=>{const v=$('i'+i).value.trim();$('v'+i).textContent=v;$('s'+i).hidden=!v;const rc=$('r'+i).value;if(rc)$('s'+i).style.setProperty('--sc',rc);else $('s'+i).style.removeProperty('--sc')});
   $('stats').hidden=![1,2,3].some(i=>$('i'+i).value.trim());
