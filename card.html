@@ -69,6 +69,14 @@ input:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid va
 .themes{display:flex;gap:8px}
 .themes button{flex:1;font:inherit;font-weight:700;padding:10px;border-radius:10px;border:2px solid var(--ln);background:var(--pg);color:var(--tx)}
 .themes button[aria-pressed="true"]{border-color:var(--tl);background:var(--tl);color:#0b0b10}
+
+.savebtn{font:inherit;font-weight:900;font-size:16px;padding:14px;border:none;border-radius:10px;background:var(--tl);color:#0b0b10;cursor:pointer}
+.savebtn:disabled{opacity:.6}
+.modal{position:fixed;inset:0;background:#000c;z-index:50;display:grid;place-items:center;padding:18px}
+.modal .box{background:var(--pn);color:var(--tx);border-radius:14px;padding:16px;max-width:400px;width:100%;display:grid;gap:12px;max-height:92vh;overflow:auto}
+.modal img{width:100%;height:auto;display:block;border-radius:6px}
+.modal .dl{display:block;text-align:center;font-weight:900;padding:13px;border-radius:10px;background:var(--tl);color:#0b0b10;text-decoration:none}
+.modal .cls{font:inherit;font-weight:700;padding:12px;border-radius:10px;border:2px solid var(--ln);background:var(--pg);color:var(--tx)}
 .hint{font-size:12.5px;line-height:1.6;opacity:.75;margin:0}
 </style></head><body><main>
 <h1>Today’s BMP Card</h1>
@@ -95,8 +103,16 @@ input:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid va
   <div class="row"><label>LAP（日数・回数）<input type="text" id="lap" placeholder="例: 128"></label><label>タイヤ<select id="tyre"><option value="">なし</option><option value="S">SOFT 成長期（攻め）</option><option value="M">MEDIUM 通常</option><option value="H">HARD 冬の守り</option></select></label></div>
   <label>バッジ<select id="badge"></select></label>
   <div><div class="lbl">カラー：<span id="swn">ティール</span></div><div class="sws" id="sws"></div></div>
-  <p class="hint">‘ ’ で囲んだ部分が大きく出るよ。コードは空なら名前から自動。数字の欄は空にすると、そのマスが消えるよ。「写真を動かす」を押すと、ドラッグとピンチで位置や大きさを調整できるよ（終わったらもう一度押して白い枠を消してね）。できたらスクショして使ってね📸 写真はこの端末の中だけで使われて、どこにも送られないよ。</p>
+  <button type="button" id="save" class="savebtn">💾 カードを画像で保存</button>
+<p class="hint">‘ ’ で囲んだ部分が大きく出るよ。コードは空なら名前から自動。数字の欄は空にすると、そのマスが消えるよ。「写真を動かす」を押すと、ドラッグとピンチで位置や大きさを調整できるよ（終わったらもう一度押して白い枠を消してね）。できたら下の保存ボタンで画像にして使ってね📸 写真はこの端末の中だけで使われて、どこにも送られないよ。</p>
 </div></main>
+<div class="modal" id="saveModal" hidden><div class="box">
+<img id="saveImg" alt="Today's BMP カード">
+<p class="hint" style="opacity:1">画像を長押し→「写真に追加」で保存できるよ📸 下のボタンでも保存できる端末もあるよ。</p>
+<a class="dl" id="saveDl" download="todays-bmp-card.png">⬇️ PNGをダウンロード</a>
+<button type="button" class="cls" id="saveClose">閉じる</button>
+</div></div>
+
 <script>
 const $=id=>document.getElementById(id);
 const d=new Date(),p=n=>String(n).padStart(2,'0');
@@ -145,5 +161,75 @@ ph.addEventListener('pointermove',e=>{
   else if(ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)st.z=Math.max(1,Math.min(4,st.z*d/pd));pd=d}
   apply()});
 ['pointerup','pointercancel'].forEach(t=>ph.addEventListener(t,e=>{ptr.delete(e.pointerId);pd=0}));
+
+// ===== カード画像保存 =====
+let fontCssCache=null;
+async function getFontCss(){
+  if(fontCssCache!==null) return fontCssCache;
+  try{
+    const css=await (await fetch('https://fonts.googleapis.com/css2?family=Titillium+Web:wght@400;600;700;900&display=swap')).text();
+    const urls=[...new Set([...css.matchAll(/url\((https:[^)]+)\)/g)].map(m=>m[1]))];
+    let out=css;
+    for(const u of urls){
+      const b=await (await fetch(u)).blob();
+      const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+      out=out.split(u).join(d);
+    }
+    fontCssCache=out;
+  }catch(e){ fontCssCache=''; }
+  return fontCssCache;
+}
+function fixUnits(s,scale){ return s.replace(/(-?[\d.]+)cqw/g,(m,v)=>(parseFloat(v)*scale).toFixed(2)+'px'); }
+function styleText(cs){ let t=''; for(let i=0;i<cs.length;i++){const p=cs[i]; t+=p+':'+cs.getPropertyValue(p)+';';} return t; }
+function copyStyles(srcEl,dstEl,scale){
+  dstEl.setAttribute('style', fixUnits(styleText(getComputedStyle(srcEl)),scale));
+  ['::before','::after'].forEach((ps,idx)=>{
+    const pcs=getComputedStyle(srcEl,ps);
+    if(!pcs||pcs.content==='none'||pcs.content==='normal') return;
+    const span=document.createElement('span');
+    span.setAttribute('style', fixUnits(styleText(pcs),scale));
+    const c=pcs.content;
+    span.textContent=(c.length>=2&&c[0]==='"'&&c[c.length-1]==='"')?c.slice(1,-1):'';
+    if(idx===0) dstEl.insertBefore(span,dstEl.firstChild); else dstEl.appendChild(span);
+  });
+}
+async function saveCard(){
+  const btn=$('save'); btn.disabled=true; btn.textContent='⏳ 画像を作ってるよ…';
+  try{
+    const card=$('card');
+    const nw=card.offsetWidth, nh=card.offsetHeight, scale=nw/100;
+    const W=1080, ratio=W/nw;
+    const wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;left:-10000px;top:0;width:'+nw+'px;container-type:inline-size;';
+    const clone=card.cloneNode(true);
+    clone.removeAttribute('id');
+    wrap.appendChild(clone);
+    document.body.appendChild(wrap);
+    const srcEls=[card,...card.querySelectorAll('*')];
+    const dstEls=[clone,...clone.querySelectorAll('*')];
+    srcEls.forEach((s,i)=>copyStyles(s,dstEls[i],scale));
+    clone.style.width=nw+'px'; clone.style.height=nh+'px';
+    clone.style.transform='scale('+ratio+')'; clone.style.transformOrigin='0 0';
+    clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+    const fontCss=await getFontCss();
+    const htmlStr=new XMLSerializer().serializeToString(clone);
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Math.round(nh*ratio)+'"><style>'+fontCss+'</style><foreignObject x="0" y="0" width="'+W+'" height="'+Math.round(nh*ratio)+'">'+htmlStr+'</foreignObject></svg>';
+    const img=new Image();
+    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=Math.round(nh*ratio);
+    cv.getContext('2d').drawImage(img,0,0,W,cv.height);
+    document.body.removeChild(wrap);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!blob) throw new Error('blob');
+    const objUrl=URL.createObjectURL(blob);
+    $('saveImg').src=objUrl; $('saveDl').href=objUrl;
+    $('saveModal').hidden=false;
+  }catch(e){
+    alert('画像化に失敗しちゃった🙏 いつものスクショでお願い！');
+  }
+  btn.disabled=false; btn.textContent='💾 カードを画像で保存';
+}
+$('save').addEventListener('click',saveCard);
+$('saveClose').addEventListener('click',()=>{$('saveModal').hidden=true});
 draw();
 </script></body></html>
