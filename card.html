@@ -144,7 +144,17 @@ $('file').addEventListener('change',e=>{
 });
 const BD=[['new','NEW ENTRY','新入り','#00d26a','#0b0b10'],['fast','FASTEST LAP','成長ベスト更新','#b134ff','#fff'],['pit','PIT STOP','植え替え中','#ffd400','#0b0b10'],['box','BOX BOX','植え替え予告','#ff8000','#0b0b10'],['pole','POLE POSITION','一番のお気に入り','linear-gradient(#ffe27a,#d4a017)','#0b0b10'],['podium','PODIUM','ベスト3','linear-gradient(90deg,#d4a017,#e8e8e8,#cd7f32)','#0b0b10'],['lights','LIGHTS OUT','育成スタート・ライト導入','#fff','#e10600'],['drs','DRS','追肥・ブースト中','#00d2be','#0b0b10'],['safety','SAFETY CAR','冬越しの守り管理','#ffb000','#0b0b10'],['red','RED FLAG','要注意（害虫・葉焼け）','#e10600','#fff'],['inv','UNDER INVESTIGATION','原因調査中','#c7c9d6','#0b0b10'],['track','TRACK LIMITS','鉢からはみ出し','#3aa0ff','#0b0b10'],['chq','🏁 CHEQUERED FLAG','完走（冬越し成功）','#fff','#0b0b10'],['dnf','DNF','リタイア','#6b6f80','#fff']];
 $('badge').innerHTML='<option value="">なし</option>'+BD.map(x=>'<option value="'+x[0]+'">'+x[1]+'（'+x[2]+'）</option>').join('');
-const TH=[['ティール','#2fd0b8','#0b0b10'],['レッド','#e10600','#fff'],['パパイヤ','#ff8000','#0b0b10'],['ブルー','#1e6bff','#fff'],['グリーン','#0fb26c','#0b0b10'],['イエロー','#ffd400','#0b0b10'],['パープル','#b134ff','#fff'],['レッドブル風','#e8112d','#fff','#0d1b52','#ffc906','linear-gradient(135deg,#0d1b52 0 40%,#e8112d 40% 70%,#ffc906 70%)']];
+const TH=[['ティール','#2fd0b8','#0b0b10'],['レッド','#e10600','#fff'],['パパイヤ','#ff8000','#0b0b10'],['ブルー','#1e6bff','#fff'],['グリーン','#0fb26c','#0b0b10'],['イエロー','#ffd400','#0b0b10'],['パープル','#b134ff','#fff'],['レッドブル','#e8112d','#fff','#0d1b52','#ffc906','linear-gradient(135deg,#0d1b52 0 40%,#e8112d 40% 70%,#ffc906 70%)'],
+['マクラーレン','#ff8000','#0b0b10',null,null,'linear-gradient(135deg,#ff8000 60%,#15151e 60%)'],
+['フェラーリ','#e80020','#ffffff',null,null,'linear-gradient(135deg,#e80020 65%,#ffffff 65%)'],
+['メルセデス','#00f5d0','#0b0b10','#101418','#c0c0c0','linear-gradient(135deg,#c0c0c0 50%,#00f5d0 50%)'],
+['アストンマーティン','#00a98f','#0b0b10','#0a2420','#cedc00','linear-gradient(135deg,#00665c 60%,#cedc00 60%)'],
+['アルピーヌ','#0093cc','#ffffff',null,'#ff87bc','linear-gradient(135deg,#0093cc 60%,#ff87bc 60%)'],
+['ウィリアムズ','#00a0de','#0b0b10','#0a1e3c','#ffffff','linear-gradient(135deg,#00a0de 60%,#0a1e3c 60%)'],
+['ハース','#e6002b','#ffffff','#17171a','#ffffff','linear-gradient(135deg,#ffffff 50%,#e6002b 50%)'],
+['レーシングブルズ','#4e7cff','#ffffff','#070740','#ffffff','linear-gradient(135deg,#ffffff 40%,#2b3fe0 40%)'],
+['アウディ','#f50537','#ffffff','#0e0e10','#c0c0c0','linear-gradient(135deg,#c0c0c0 50%,#f50537 50%)'],
+['キャデラック','#c9a227','#0b0b10','#0b0b0b','#ffffff','linear-gradient(135deg,#0b0b0b 50%,#c9a227 50%)']];
 TH.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=t[5]||t[1];b.setAttribute('aria-label',t[0]);b.setAttribute('aria-pressed',i===0);
   b.onclick=()=>{const c=$('card').style;c.setProperty('--ac',t[1]);c.setProperty('--on',t[2]);c.setProperty('--bg',t[3]||'#15151e');c.setProperty('--ac2',t[4]||t[1]);document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));$('swn').textContent=t[0]};
   $('sws').appendChild(b)});
