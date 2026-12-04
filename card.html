@@ -259,8 +259,16 @@ async function saveCard(){
     clone.style.width=nw+'px'; clone.style.height=nh+'px';
     const srcImg=$('img'),dstImg=clone.querySelector('#img'),photoEl=card.querySelector('.photo');
     if(srcImg&&dstImg&&srcImg.getAttribute('src')){
+      try{
+        const nw2=srcImg.naturalWidth,nh2=srcImg.naturalHeight;
+        const sc2=Math.min(1,1400/Math.max(nw2,nh2,1));
+        const cv2=document.createElement('canvas');
+        cv2.width=Math.max(1,Math.round(nw2*sc2)); cv2.height=Math.max(1,Math.round(nh2*sc2));
+        cv2.getContext('2d').drawImage(srcImg,0,0,cv2.width,cv2.height);
+        dstImg.src=cv2.toDataURL('image/jpeg',0.87);
+      }catch(e){ dstImg.src=srcImg.src; }
       dstImg.setAttribute('width',photoEl.offsetWidth); dstImg.setAttribute('height',photoEl.offsetHeight);
-      dstImg.src=srcImg.src; dstImg.style.transform=getComputedStyle(srcImg).transform; dstImg.style.display='block';
+      dstImg.style.transform=getComputedStyle(srcImg).transform; dstImg.style.display='block';
       try{await dstImg.decode();}catch(e){}
     }
     clone.style.transform='scale('+ratio+')'; clone.style.transformOrigin='0 0';
