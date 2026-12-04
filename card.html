@@ -276,10 +276,17 @@ async function saveCard(){
     const fontCss=await getFontCss();
     const htmlStr=new XMLSerializer().serializeToString(clone);
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Math.round(nh*ratio)+'"><style>'+fontCss+'</style><foreignObject x="0" y="0" width="'+W+'" height="'+Math.round(nh*ratio)+'">'+htmlStr+'</foreignObject></svg>';
-    const img=new Image();
-    await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-    const cv=document.createElement('canvas'); cv.width=W; cv.height=Math.round(nh*ratio);
-    cv.getContext('2d').drawImage(img,0,0,W,cv.height);
+    const svgUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+    async function drawOnce(){
+      const im2=new Image();
+      await new Promise((res,rej)=>{im2.onload=res;im2.onerror=rej;im2.src=svgUrl;});
+      const c2=document.createElement('canvas'); c2.width=W; c2.height=Math.round(nh*ratio);
+      c2.getContext('2d').drawImage(im2,0,0,W,c2.height);
+      return c2;
+    }
+    let cv=await drawOnce();
+    cv=await drawOnce();
+    URL.revokeObjectURL(svgUrl);
     document.body.removeChild(wrap);
     const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
     if(!blob) throw new Error('blob');
