@@ -257,38 +257,48 @@ async function saveCard(){
     const dstEls=[clone,...clone.querySelectorAll('*')];
     srcEls.forEach((s,i)=>copyStyles(s,dstEls[i],scale));
     clone.style.width=nw+'px'; clone.style.height=nh+'px';
-    const srcImg=$('img'),dstImg=clone.querySelector('#img'),photoEl=card.querySelector('.photo');
-    if(srcImg&&dstImg&&srcImg.getAttribute('src')){
-      try{
-        const nw2=srcImg.naturalWidth,nh2=srcImg.naturalHeight;
-        const sc2=Math.min(1,1400/Math.max(nw2,nh2,1));
-        const cv2=document.createElement('canvas');
-        cv2.width=Math.max(1,Math.round(nw2*sc2)); cv2.height=Math.max(1,Math.round(nh2*sc2));
-        cv2.getContext('2d').drawImage(srcImg,0,0,cv2.width,cv2.height);
-        dstImg.src=cv2.toDataURL('image/jpeg',0.87);
-      }catch(e){ dstImg.src=srcImg.src; }
-      dstImg.setAttribute('width',photoEl.offsetWidth); dstImg.setAttribute('height',photoEl.offsetHeight);
-      dstImg.style.transform=getComputedStyle(srcImg).transform; dstImg.style.display='block';
-      try{await dstImg.decode();}catch(e){}
+    const srcImg=$('img');
+    const hasPhoto=!!(srcImg&&srcImg.getAttribute('src'));
+    if(hasPhoto){
+      const cImg=clone.querySelector('#img'),cPhoto=clone.querySelector('.photo');
+      if(cImg)cImg.style.display='none';
+      if(cPhoto){
+        cPhoto.style.background='transparent';
+        Array.from(cPhoto.children).filter(el=>el.tagName==='SPAN').forEach(sp=>{if((sp.getAttribute('style')||'').includes('gradient'))sp.remove();});
+      }
     }
     clone.style.transform='scale('+ratio+')'; clone.style.transformOrigin='0 0';
     clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
     const fontCss=await getFontCss();
     const htmlStr=new XMLSerializer().serializeToString(clone);
     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Math.round(nh*ratio)+'"><style>'+fontCss+'</style><foreignObject x="0" y="0" width="'+W+'" height="'+Math.round(nh*ratio)+'">'+htmlStr+'</foreignObject></svg>';
-    const svgUrl=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
-    async function drawOnce(){
-      const im2=new Image();
-      await new Promise((res,rej)=>{im2.onload=res;im2.onerror=rej;im2.src=svgUrl;});
-      const c2=document.createElement('canvas'); c2.width=W; c2.height=Math.round(nh*ratio);
-      c2.getContext('2d').drawImage(im2,0,0,W,c2.height);
-      return c2;
-    }
-    let cv=await drawOnce();
-    cv=await drawOnce();
-    URL.revokeObjectURL(svgUrl);
+    const simg=new Image();
+    await new Promise((res,rej)=>{simg.onload=res;simg.onerror=rej;simg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=Math.round(nh*ratio);
+    cv.getContext('2d').drawImage(simg,0,0,W,cv.height);
     document.body.removeChild(wrap);
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    let out=cv;
+    const photoEl=card.querySelector('.photo');
+    if(hasPhoto&&photoEl&&srcImg.naturalWidth){
+      const fin=document.createElement('canvas'); fin.width=cv.width; fin.height=cv.height;
+      const fx=fin.getContext('2d');
+      const pr=photoEl.getBoundingClientRect(),crd=card.getBoundingClientRect();
+      const bx=(pr.left-crd.left)*ratio,by=(pr.top-crd.top)*ratio,bw=pr.width*ratio,bh=pr.height*ratio;
+      const cut=2.6*(nw/100)*ratio;
+      const poly=[[bx,by],[bx+bw,by],[bx+bw,by+bh-cut],[bx+bw-cut,by+bh],[bx,by+bh]];
+      const doClip=()=>{fx.beginPath();poly.forEach((pt,i)=>i?fx.lineTo(pt[0],pt[1]):fx.moveTo(pt[0],pt[1]));fx.closePath();fx.clip();};
+      fx.save(); doClip();
+      const s0=Math.max(bw/srcImg.naturalWidth,bh/srcImg.naturalHeight),dw=srcImg.naturalWidth*s0,dh=srcImg.naturalHeight*s0;
+      fx.translate(bx+bw/2+st.x/100*bw,by+bh/2+st.y/100*bh); fx.scale(st.z,st.z);
+      fx.drawImage(srcImg,-dw/2,-dh/2,dw,dh);
+      fx.restore();
+      fx.save(); doClip();
+      const gr=fx.createLinearGradient(0,by+bh*0.6,0,by+bh); gr.addColorStop(0,'rgba(2,6,16,0)'); gr.addColorStop(1,'rgba(2,6,16,.55)');
+      fx.fillStyle=gr; fx.fillRect(bx,by,bw,bh); fx.restore();
+      fx.drawImage(cv,0,0);
+      out=fin;
+    }
+    const blob=await new Promise(r=>out.toBlob(r,'image/png'));
     if(!blob) throw new Error('blob');
     const objUrl=URL.createObjectURL(blob);
     $('saveImg').src=objUrl; $('saveDl').href=objUrl;
