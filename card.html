@@ -257,7 +257,7 @@ async function saveCard(){
     const dstEls=[clone,...clone.querySelectorAll('*')];
     srcEls.forEach((s,i)=>copyStyles(s,dstEls[i],scale));
     clone.style.width=nw+'px'; clone.style.height=nh+'px';
-    const srcImg=$('img'),dstImg=clone.querySelector('img'),photoEl=card.querySelector('.photo');
+    const srcImg=$('img'),dstImg=clone.querySelector('#img'),photoEl=card.querySelector('.photo');
     if(srcImg&&dstImg&&srcImg.getAttribute('src')){
       dstImg.setAttribute('width',photoEl.offsetWidth); dstImg.setAttribute('height',photoEl.offsetHeight);
       dstImg.src=srcImg.src; dstImg.style.transform=getComputedStyle(srcImg).transform; dstImg.style.display='block';
