@@ -249,39 +249,50 @@ async function saveCard(){
     const W=1080, ratio=W/nw;
     const wrap=document.createElement('div');
     wrap.style.cssText='position:fixed;left:-10000px;top:0;width:'+nw+'px;container-type:inline-size;';
-    const clone=card.cloneNode(true);
-    clone.removeAttribute('id');
-    wrap.appendChild(clone);
-    document.body.appendChild(wrap);
-    const srcEls=[card,...card.querySelectorAll('*')];
-    const dstEls=[clone,...clone.querySelectorAll('*')];
-    srcEls.forEach((s,i)=>copyStyles(s,dstEls[i],scale));
-    clone.style.width=nw+'px'; clone.style.height=nh+'px';
     const srcImg=$('img');
     const hasPhoto=!!(srcImg&&srcImg.getAttribute('src'));
-    if(hasPhoto){
-      const cImg=clone.querySelector('#img'),cPhoto=clone.querySelector('.photo');
+    const fontCss=await getFontCss();
+    const srcEls=[card,...card.querySelectorAll('*')];
+    document.body.appendChild(wrap);
+    function prepClone(){
+      const c=card.cloneNode(true);
+      c.removeAttribute('id');
+      wrap.appendChild(c);
+      const dEls=[c,...c.querySelectorAll('*')];
+      srcEls.forEach((s2,i)=>copyStyles(s2,dEls[i],scale));
+      c.style.width=nw+'px'; c.style.height=nh+'px';
+      c.style.transform='scale('+ratio+')'; c.style.transformOrigin='0 0';
+      c.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+      return c;
+    }
+    async function renderClone(c){
+      const htmlStr=new XMLSerializer().serializeToString(c);
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Math.round(nh*ratio)+'"><style>'+fontCss+'</style><foreignObject x="0" y="0" width="'+W+'" height="'+Math.round(nh*ratio)+'">'+htmlStr+'</foreignObject></svg>';
+      const im=new Image();
+      await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+      const cc=document.createElement('canvas'); cc.width=W; cc.height=Math.round(nh*ratio);
+      cc.getContext('2d').drawImage(im,0,0,W,cc.height);
+      return cc;
+    }
+    let out=null;
+    const photoEl=card.querySelector('.photo');
+    if(hasPhoto&&photoEl&&srcImg.naturalWidth){
+      const base=prepClone();
+      Array.from(base.children).forEach(el=>{el.style.display='none';});
+      const cvBase=await renderClone(base);
+      const main=prepClone();
+      main.style.background='transparent';
+      const cImg=main.querySelector('#img'),cPhoto=main.querySelector('.photo');
       if(cImg)cImg.style.display='none';
       if(cPhoto){
         cPhoto.style.background='transparent';
         Array.from(cPhoto.children).filter(el=>el.tagName==='SPAN').forEach(sp=>{if((sp.getAttribute('style')||'').includes('gradient'))sp.remove();});
       }
-    }
-    clone.style.transform='scale('+ratio+')'; clone.style.transformOrigin='0 0';
-    clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
-    const fontCss=await getFontCss();
-    const htmlStr=new XMLSerializer().serializeToString(clone);
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+Math.round(nh*ratio)+'"><style>'+fontCss+'</style><foreignObject x="0" y="0" width="'+W+'" height="'+Math.round(nh*ratio)+'">'+htmlStr+'</foreignObject></svg>';
-    const simg=new Image();
-    await new Promise((res,rej)=>{simg.onload=res;simg.onerror=rej;simg.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-    const cv=document.createElement('canvas'); cv.width=W; cv.height=Math.round(nh*ratio);
-    cv.getContext('2d').drawImage(simg,0,0,W,cv.height);
-    document.body.removeChild(wrap);
-    let out=cv;
-    const photoEl=card.querySelector('.photo');
-    if(hasPhoto&&photoEl&&srcImg.naturalWidth){
-      const fin=document.createElement('canvas'); fin.width=cv.width; fin.height=cv.height;
+      const cvMain=await renderClone(main);
+      document.body.removeChild(wrap);
+      const fin=document.createElement('canvas'); fin.width=W; fin.height=Math.round(nh*ratio);
       const fx=fin.getContext('2d');
+      fx.drawImage(cvBase,0,0);
       const pr=photoEl.getBoundingClientRect(),crd=card.getBoundingClientRect();
       const bx=(pr.left-crd.left)*ratio,by=(pr.top-crd.top)*ratio,bw=pr.width*ratio,bh=pr.height*ratio;
       const cut=2.6*(nw/100)*ratio;
@@ -295,8 +306,11 @@ async function saveCard(){
       fx.save(); doClip();
       const gr=fx.createLinearGradient(0,by+bh*0.6,0,by+bh); gr.addColorStop(0,'rgba(2,6,16,0)'); gr.addColorStop(1,'rgba(2,6,16,.55)');
       fx.fillStyle=gr; fx.fillRect(bx,by,bw,bh); fx.restore();
-      fx.drawImage(cv,0,0);
+      fx.drawImage(cvMain,0,0);
       out=fin;
+    }else{
+      out=await renderClone(prepClone());
+      document.body.removeChild(wrap);
     }
     const blob=await new Promise(r=>out.toBlob(r,'image/png'));
     if(!blob) throw new Error('blob');
