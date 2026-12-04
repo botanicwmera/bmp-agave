@@ -289,16 +289,14 @@ async function saveCard(){
         Array.from(cPhoto.children).filter(el=>el.tagName==='SPAN').forEach(sp=>{if((sp.getAttribute('style')||'').includes('gradient'))sp.remove();});
       }
       const cvMain=await renderClone(main);
-      window.__L={base:cvBase,main:cvMain};
       document.body.removeChild(wrap);
       const fin=document.createElement('canvas'); fin.width=W; fin.height=Math.round(nh*ratio);
       const fx=fin.getContext('2d');
       fx.drawImage(cvBase,0,0);
       const pr=photoEl.getBoundingClientRect(),crd=card.getBoundingClientRect();
       const bx=(pr.left-crd.left)*ratio,by=(pr.top-crd.top)*ratio,bw=pr.width*ratio,bh=pr.height*ratio;
-      const cut=2.6*(nw/100)*ratio;
-      const poly=[[bx,by],[bx+bw,by],[bx+bw,by+bh-cut],[bx+bw-cut,by+bh],[bx,by+bh]];
-      window.__V={branch:'composite',natW:srcImg.naturalWidth,natH:srcImg.naturalHeight,stx:st.x,sty:st.y,stz:st.z,bx:Math.round(bx),by:Math.round(by),bw:Math.round(bw),bh:Math.round(bh),cut:Math.round(cut),W:W,H:Math.round(nh*ratio),nw:nw,nh:nh};
+      const cut=6*(nw/100)*ratio;
+      const poly=[[bx,by],[bx+bw-cut,by],[bx+bw,by+cut],[bx+bw,by+bh],[bx+cut,by+bh],[bx,by+bh-cut]];
       const doClip=()=>{fx.beginPath();poly.forEach((pt,i)=>i?fx.lineTo(pt[0],pt[1]):fx.moveTo(pt[0],pt[1]));fx.closePath();fx.clip();};
       fx.save(); doClip();
       const s0=Math.max(bw/srcImg.naturalWidth,bh/srcImg.naturalHeight),dw=srcImg.naturalWidth*s0,dh=srcImg.naturalHeight*s0;
@@ -308,11 +306,9 @@ async function saveCard(){
       fx.save(); doClip();
       const gr=fx.createLinearGradient(0,by+bh*0.6,0,by+bh); gr.addColorStop(0,'rgba(2,6,16,0)'); gr.addColorStop(1,'rgba(2,6,16,.55)');
       fx.fillStyle=gr; fx.fillRect(bx,by,bw,bh); fx.restore();
-      const snap=document.createElement('canvas'); snap.width=fin.width; snap.height=fin.height; snap.getContext('2d').drawImage(fin,0,0); window.__L.photo=snap;
       fx.drawImage(cvMain,0,0);
       out=fin;
     }else{
-      window.__V={branch:'single',hasPhoto:hasPhoto,natW:srcImg?srcImg.naturalWidth:-1};
       out=await renderClone(prepClone());
       document.body.removeChild(wrap);
     }
@@ -321,14 +317,6 @@ async function saveCard(){
     const objUrl=URL.createObjectURL(blob);
     $('saveImg').src=objUrl; $('saveDl').href=objUrl;
     $('saveModal').hidden=false;
-    try{
-      const box=document.querySelector('#saveModal .box');
-      const pre=document.createElement('pre');
-      pre.style.cssText='background:#111;color:#0f0;font-size:11px;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;text-align:left;';
-      pre.textContent='DBG '+JSON.stringify(window.__V||{});
-      box.appendChild(pre);
-      if(window.__L){['base','photo','main'].forEach(k=>{const c=window.__L[k];if(!c)return;const im=document.createElement('img');im.src=c.toDataURL('image/png');im.style.cssText='width:32%;border:2px solid #f00';im.alt='LAYER-'+k;box.appendChild(im);});}
-    }catch(e){}
     zAdd({blob:blob,name:$('name').value,no:$('no').value,date:$('date').value,ts:Date.now()}).then(ok=>{if(ok){$('zNote').hidden=false;renderZukan();}}).catch(()=>{});
   }catch(e){
     alert('画像化に失敗しちゃった🙏 いつものスクショでお願い！');
