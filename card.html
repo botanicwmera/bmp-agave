@@ -125,6 +125,8 @@ input:focus-visible,button:focus-visible,.file:focus-within{outline:3px solid va
 </div>
 <section id="zukan" hidden>
 <p class="hint" id="zEmpty">まだカードがないよ。カードを作って保存すると、ここに溜まっていくよ📖</p>
+<input type="search" id="zSearch" placeholder="🔍 名前で検索（例：シーザー）" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid #b9b3a6;background:#fffdf7;font-size:16px;margin:0 0 12px;">
+<p class="hint" id="zNoHit" hidden>その名前のカードは見つからなかったよ</p>
 <div class="zgrid" id="zGrid"></div>
 <p class="hint" style="margin-top:14px">図鑑はこの端末のブラウザの中に保存されるよ。機種変更の時は、今まで通り写真にも保存しておいてね。</p>
 </section>
@@ -224,8 +226,11 @@ async function getFontCss(){
 }
 function fixUnits(s,scale){ return s.replace(/(-?[\d.]+)cqw/g,(m,v)=>(parseFloat(v)*scale).toFixed(2)+'px'); }
 function styleText(cs){ let t=''; for(let i=0;i<cs.length;i++){const p=cs[i]; t+=p+':'+cs.getPropertyValue(p)+';';} return t; }
+const CVARS=['--ac','--on','--bg','--ac2','--rc','--px','--py','--pz','--sc'];
 function copyStyles(srcEl,dstEl,scale){
-  dstEl.setAttribute('style', fixUnits(styleText(getComputedStyle(srcEl)),scale));
+  const cs0=getComputedStyle(srcEl);
+  dstEl.setAttribute('style', fixUnits(styleText(cs0),scale));
+  CVARS.forEach(v=>{const val=cs0.getPropertyValue(v); if(val) dstEl.style.setProperty(v,val);});
   ['::before','::after'].forEach((ps,idx)=>{
     const pcs=getComputedStyle(srcEl,ps);
     if(!pcs||pcs.content==='none'||pcs.content==='normal') return;
@@ -252,6 +257,12 @@ async function saveCard(){
     const dstEls=[clone,...clone.querySelectorAll('*')];
     srcEls.forEach((s,i)=>copyStyles(s,dstEls[i],scale));
     clone.style.width=nw+'px'; clone.style.height=nh+'px';
+    const srcImg=$('img'),dstImg=clone.querySelector('img'),photoEl=card.querySelector('.photo');
+    if(srcImg&&dstImg&&srcImg.getAttribute('src')){
+      dstImg.setAttribute('width',photoEl.offsetWidth); dstImg.setAttribute('height',photoEl.offsetHeight);
+      dstImg.src=srcImg.src; dstImg.style.transform=getComputedStyle(srcImg).transform; dstImg.style.display='block';
+      try{await dstImg.decode();}catch(e){}
+    }
     clone.style.transform='scale('+ratio+')'; clone.style.transformOrigin='0 0';
     clone.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
     const fontCss=await getFontCss();
@@ -287,7 +298,10 @@ async function renderZukan(){
   $('zEmpty').hidden=items.length>0;
   zUrls.forEach(u=>URL.revokeObjectURL(u)); zUrls=[];
   const g=$('zGrid'); g.innerHTML='';
-  items.forEach(it=>{
+  const q=(($('zSearch')||{}).value||'').trim().toLowerCase();
+  const shown=items.filter(it=>!q||(it.name||'').toLowerCase().includes(q));
+  const nhit=$('zNoHit'); if(nhit) nhit.hidden=!(items.length>0&&shown.length===0);
+  shown.forEach(it=>{
     const u=URL.createObjectURL(it.blob); zUrls.push(u);
     const b=document.createElement('button'); b.type='button'; b.className='zitem';
     const im=document.createElement('img'); im.src=u; im.alt=it.name||'カード';
@@ -307,6 +321,7 @@ function showView(z){
 $('tabMake').addEventListener('click',()=>showView(false));
 $('tabZukan').addEventListener('click',()=>showView(true));
 $('zClose').addEventListener('click',()=>{$('zModal').hidden=true});
+$('zSearch').addEventListener('input',renderZukan);
 $('zDel').addEventListener('click',async()=>{if(!zCur)return;if(!confirm('このカードを図鑑から削除する？'))return;await zDel(zCur.id);zCur=null;$('zModal').hidden=true;renderZukan();});
 renderZukan();
 
